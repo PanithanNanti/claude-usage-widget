@@ -35,5 +35,16 @@ enum Sample {
      "_status": "live"}
     """
 
+    /// Ultra ที่ verify แล้ว (30 ต.ค. 2026) — ไม่มี limit 5 ชม. → ไม่มีแถว session
+    static let ultra = """
+    {"five_hour": null,
+     "limits": [{"kind": "weekly_all", "group": "weekly", "percent": 40, "severity": "normal",
+                 "resets_at": "2026-11-02T05:59:59.866481+00:00", "scope": null, "is_active": true},
+                {"kind": "weekly_scoped", "group": "weekly", "percent": 2, "severity": "normal",
+                 "resets_at": "2026-11-02T05:59:59.866605+00:00",
+                 "scope": {"model": {"id": null, "display_name": "Fable"}, "surface": null}, "is_active": false}],
+     "_status": "live", "_plan": "Ultra"}
+    """
+
     static func data(_ s: String) -> Data { Data(s.utf8) }
 }

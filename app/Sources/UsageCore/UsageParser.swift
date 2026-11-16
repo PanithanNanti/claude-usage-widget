@@ -67,14 +67,15 @@ public struct UsageParser {
         // ⚠️ ไม่มีตัวเลขสักตัว → คืน [] (jsx ดันแถว 0% เสมอ = โกหกผู้ใช้ทับข้อมูลดี)
         // กติกา "ผลไม่มีแถว = คงข้อมูลเดิม" ของ UsageViewModel ถึงจะทำงาน
         guard session != nil || weekly != nil else { return [] }
-        return [
-            UsageLimit(id: "session", kind: .session, title: Title.session,
-                       percent: session ?? 0,
-                       resetsAt: ISODate.parse(string(fh["resets_at"]))),
-            UsageLimit(id: "weekly_all", kind: .weeklyAll, title: Title.weeklyAll,
-                       percent: weekly ?? 0,
-                       resetsAt: ISODate.parse(string(sd["resets_at"]))),
-        ]
+        var rows: [UsageLimit] = []
+        // five_hour ไม่มีตัวเลข = แผนนี้ไม่มี limit 5 ชม. (Ultra) → ไม่ปั้นแถวเซสชัน 0% ขึ้นมาเอง
+        if let session {
+            rows.append(UsageLimit(id: "session", kind: .session, title: Title.session,
+                                   percent: session, resetsAt: ISODate.parse(string(fh["resets_at"]))))
+        }
+        rows.append(UsageLimit(id: "weekly_all", kind: .weeklyAll, title: Title.weeklyAll,
+                               percent: weekly ?? 0, resetsAt: ISODate.parse(string(sd["resets_at"]))))
+        return rows
     }
 
     private static func limit(from raw: [String: Any]) -> UsageLimit? {

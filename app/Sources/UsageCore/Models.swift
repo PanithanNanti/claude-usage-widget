@@ -136,6 +136,12 @@ public struct UsageSnapshot: Equatable, Sendable {
         limits.first(where: { $0.kind == .session })?.percent
     }
 
+    /// แถวที่ตัวเลขเดียว (menu bar / pill) ใช้: เซสชัน ถ้าไม่มี → สัปดาห์ (ทุกโมเดล)
+    /// — Ultra ที่ verify แล้วไม่มี limit 5 ชม. (30 ต.ค. 2026) server ตัดแถว session ออกจาก `limits[]`
+    public var headline: UsageLimit? {
+        limit(kind: .session) ?? limit(kind: .weeklyAll)
+    }
+
     public func limit(id: String) -> UsageLimit? { limits.first(where: { $0.id == id }) }
 
     public func limit(kind: LimitKind) -> UsageLimit? { limits.first(where: { $0.kind == kind }) }

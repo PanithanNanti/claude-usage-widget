@@ -163,7 +163,7 @@ final class UsageViewModel: ObservableObject {
     var limits: [UsageLimit] { snapshot.limits }
 
     /// ป้าย plan — ค่า default เดียวกับ widget เดิม
-    var plan: String { snapshot.plan ?? "Max (20×)" }
+    var plan: String { snapshot.plan ?? "Claude" }
 
     var needsLogin: Bool {
         switch status {
@@ -233,8 +233,9 @@ final class UsageViewModel: ObservableObject {
 
     // MARK: - เมนูบาร์
 
-    var sessionPercent: Int? {
-        snapshot.limit(kind: .session).map(\.displayPercent)
+    /// ตัวเลขเดียวบนเมนูบาร์/pill — เซสชัน ถ้าแผนไม่มี limit 5 ชม. (Ultra) ใช้ weekly แทน
+    var headlinePercent: Int? {
+        snapshot.headline.map(\.displayPercent)
     }
 
     /// สรุปสั้นๆ บรรทัดแรกของเมนู
@@ -271,7 +272,7 @@ final class UsageViewModel: ObservableObject {
         case .stale, .failed: return NSColor(hex: 0xf0a728)
         default: break
         }
-        guard let pct = sessionPercent else { return nil }
+        guard let pct = headlinePercent else { return nil }
         if pct >= 95 { return NSColor(hex: 0xf0554a) }
         if pct >= 80 { return NSColor(hex: 0xf0a728) }
         return nil
@@ -279,7 +280,7 @@ final class UsageViewModel: ObservableObject {
 
     var menuBarText: String {
         let mark = (staleWarning != nil || status == .waiting || errorBody != nil) ? "⚠︎" : "✳"
-        guard let pct = sessionPercent else { return "\(mark) —" }
+        guard let pct = headlinePercent else { return "\(mark) —" }
         return "\(mark) \(pct)%"
     }
 }

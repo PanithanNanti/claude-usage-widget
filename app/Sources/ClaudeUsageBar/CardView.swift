@@ -3,7 +3,7 @@
 //
 //  โครง: [คาปิบาร่าเกาะขอบบน]
 //        ┌───────────────────────────────┐
-//        │ ✳  Claude Usage    Max (20×) ✕ │
+//        │ ✳  Claude Usage        Ultra ✕ │
 //        │ [แถบเตือนข้อมูลค้าง ถ้ามี]        │
 //        │ ชื่อ limit            X% ใช้ไป    │
 //        │ ▇▇▇▇▇▇░░░░░░░│░░░░░░░░         │ ← เส้นขีด = เป้าของวันนี้
@@ -300,7 +300,7 @@ struct PillView: View {
         Button(action: actions.expand) {
             HStack(spacing: 6) {
                 LogoTile(size: 22, radius: 7, glyph: 13)
-                if let pct = model.sessionPercent {
+                if let pct = model.headlinePercent {
                     Text("\(pct)%")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(Theme.title)

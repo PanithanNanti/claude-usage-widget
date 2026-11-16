@@ -128,6 +128,16 @@ log มี `refresh FAIL: http 400 invalid_grant "Refresh token expired"` + `ski
   (ตาราง `ItemTable`, value เป็น UTF-16LE — copy ออกมาก่อนเปิด). เปิด `127.0.0.1:41416` ใน Chrome
   **ใช้ไม่ได้** (client ต้องมี `window.webkit.messageHandlers`)
 
+### 7) แผน Ultra ไม่มี limit 5 ชม. (มีผล 2026-10-30)
+Anthropic เปลี่ยนชื่อแผน: Max 5x → **Max** ($100), Max 20x → **Ultra** ($200) แล้วยกเลิก limit 5 ชม.
+ให้ Ultra ที่ verify แล้ว (weekly = 10x Pro + weekly ของ Fable แยกต่างหาก เหมือนเดิม)
+- server **ตัดแถว `session` ออกจาก `limits[]`** (help center: ไม่มีแถบ Current session = verify แล้ว)
+  บัญชีที่ยังไม่ verify ยังมีแถว session เป็น limit ชั่วคราว
+- `rateLimitTier` ยังเป็น `default_claude_max_20x` / `_5x` → script map เป็น "Ultra" / "Max"
+- ตัวเลขเดียวบนเมนูบาร์/pill ใช้ `UsageSnapshot.headline` (jsx: `headlinePct`) = เซสชัน ถ้าไม่มี → weekly_all
+- fallback `five_hour`/`seven_day`: ถ้า `five_hour` ไม่มีตัวเลข → **ไม่ปั้นแถวเซสชัน 0%**
+- แอป TV (`~/dev/inverter-local/ios/AlounnyTV`) ใช้ UsageCore ผ่าน path → ได้ผลไปด้วย แถว session หายเอง
+
 ---
 
 ## 📊 โครงสร้าง response ของ /api/oauth/usage

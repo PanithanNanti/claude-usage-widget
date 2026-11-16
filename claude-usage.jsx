@@ -205,14 +205,18 @@ function toRows(data) {
     }
   } else if (data) {
     const fh = data.five_hour || {}, sd = data.seven_day || {};
-    rows.push({ name: "เซสชันปัจจุบัน", pct: Math.round(fh.utilization || 0), reset: resetRelative(fh.resets_at) });
+    // Ultra ไม่มี limit 5 ชม. (30 ต.ค. 2026) → five_hour ไม่มีตัวเลข = ไม่มีแถวเซสชัน
+    if (fh.utilization != null)
+      rows.push({ name: "เซสชันปัจจุบัน", pct: Math.round(fh.utilization), reset: resetRelative(fh.resets_at) });
     rows.push({ name: "สัปดาห์นี้ (ทุกโมเดล)", pct: Math.round(sd.utilization || 0), reset: resetAbsolute(sd.resets_at),
       budget: dailyBudget("weekly_all", sd.utilization || 0, sd.resets_at, fetched) });
   }
   return rows;
 }
-function sessionPct(data) {
-  const r = toRows(data).find((x) => x.name === "เซสชันปัจจุบัน");
+// ตัวเลขบน pill: เซสชัน ถ้าแผนไม่มี limit 5 ชม. (Ultra) ใช้สัปดาห์ (ทุกโมเดล) แทน
+function headlinePct(data) {
+  const rows = toRows(data);
+  const r = rows.find((x) => x.name === "เซสชันปัจจุบัน") || rows.find((x) => x.name === "สัปดาห์นี้ (ทุกโมเดล)");
   return r ? r.pct : null;
 }
 // แปลงรหัส error → ข้อความ + ต้องโชว์ปุ่มกุญแจไหม (rate limit/network ไม่ต้องล็อกอิน)
@@ -469,7 +473,7 @@ function paint(root, data) {
 
   // โหมดย่อ → วงกลมเล็ก
   if (lsGet(COLLAPSE_KEY) === "1") {
-    const pct = sessionPct(data);
+    const pct = headlinePct(data);
     root.innerHTML =
       '<div class="cu-pill"' + posAttr() + ' title="กางการ์ด Claude Usage">' +
         '<div class="cu-pill-logo">✳</div>' +
@@ -510,7 +514,7 @@ function paint(root, data) {
       CAPY_CSS + '<div class="cu-capy" title="CapyBeats"></div>' +
       '<div class="cu-head">' +
         '<div class="cu-logo">✳</div><div class="cu-title">Claude Usage</div>' +
-        '<div class="cu-badge">' + esc((data && data._plan) || "Max (20×)") + '</div>' +
+        '<div class="cu-badge">' + esc((data && data._plan) || "Claude") + '</div>' +
         '<div class="cu-close" title="ย่อ">✕</div>' +
       '</div>' +
       bodyHTML +

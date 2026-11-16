@@ -96,7 +96,8 @@ t = o.get("accessToken", "")
 if t:
     print(t)'
 
-# แปลง credential blob → ป้าย plan (เช่น "Max (20×)") ให้ widget โชว์ถูกต้องต่อคน
+# แปลง credential blob → ป้าย plan (เช่น "Ultra") ให้ widget โชว์ถูกต้องต่อคน
+# ชื่อแผนตั้งแต่ 30 ต.ค. 2026: Max 20x → "Ultra", Max 5x → "Max" (rateLimitTier ยังเป็นชื่อเดิม)
 PY_PLAN='import sys, json
 try:
     d = json.load(sys.stdin)
@@ -105,10 +106,11 @@ except Exception:
 o = d.get("claudeAiOauth", d) if isinstance(d, dict) else {}
 tier = (o.get("rateLimitTier") or "").lower()
 sub = (o.get("subscriptionType") or "").lower()
-m = {"default_claude_max_20x": "Max (20×)", "default_claude_max_5x": "Max (5×)"}
+m = {"default_claude_max_20x": "Ultra", "default_claude_max_5x": "Max"}
 label = m.get(tier)
 if not label:
-    if "pro" in tier or sub == "pro": label = "Pro"
+    if "ultra" in tier or sub == "ultra": label = "Ultra"
+    elif "pro" in tier or sub == "pro": label = "Pro"
     elif "max" in tier or sub == "max": label = "Max"
     elif sub: label = sub.capitalize()
     else: label = "Claude"
@@ -404,7 +406,8 @@ if limits:
             rows.append(("Weekly · " + name, pct, when(rst)))
 else:
     fh = d.get("five_hour") or {}; sd = d.get("seven_day") or {}
-    rows.append(("Current session", fh.get("utilization", 0), rel(parse_iso(fh.get("resets_at")))))
+    if fh.get("utilization") is not None:   # Ultra ไม่มี limit 5 ชม. → ไม่มีแถว session
+        rows.append(("Current session", fh.get("utilization"), rel(parse_iso(fh.get("resets_at")))))
     rows.append(("Current week", sd.get("utilization", 0), when(parse_iso(sd.get("resets_at")))))
 
 print("")

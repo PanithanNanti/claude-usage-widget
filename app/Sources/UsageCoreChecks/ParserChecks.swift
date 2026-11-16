@@ -55,9 +55,24 @@ func runParserChecks(_ c: Checks) {
         c.equal(s.limits.count, 0, "utilization = null ทั้งคู่ → ไม่มีแถว")
     }
     if let s = try? UsageParser.parse(Sample.data(#"{"seven_day":{"utilization":12},"_status":"live"}"#)) {
-        c.equal(s.limits.count, 2, "มีตัวเลขฝั่งเดียวก็ยังได้ 2 แถว")
-        c.equal(s.limits[0].percent, 0, "ฝั่งที่ไม่มีเลข = 0%")
-        c.equal(s.limits[1].percent, 12, "ฝั่งที่มีเลขถูกอ่าน")
+        c.equal(s.limits.map(\.id), ["weekly_all"], "ไม่มี five_hour → ไม่ปั้นแถวเซสชัน (Ultra ไม่มี limit 5 ชม.)")
+        c.equal(s.limits.first?.percent, 12, "weekly ถูกอ่าน")
+    }
+    if let s = try? UsageParser.parse(Sample.data(#"{"five_hour":{"utilization":7},"_status":"live"}"#)) {
+        c.equal(s.limits.map(\.percent), [7, 0], "ไม่มี seven_day → weekly 0% (แถวเดิม)")
+    }
+
+    c.suite("Parser · Ultra ไม่มีแถว session")
+    if let s = try? UsageParser.parse(Sample.data(Sample.ultra)) {
+        c.equal(s.limits.map(\.id), ["weekly_all", "weekly_scoped:Fable"], "เหลือ weekly + Fable")
+        c.isNil(s.sessionPercent, "sessionPercent nil")
+        c.equal(s.headline?.id, "weekly_all", "headline ตกไปที่ weekly")
+        c.equal(s.plan, "Ultra", "ป้าย plan")
+    } else {
+        c.expect(false, "parse ultra ไม่ผ่าน")
+    }
+    if let s = try? UsageParser.parse(Sample.data(Sample.real)) {
+        c.equal(s.headline?.id, "session", "มีเซสชัน → headline = เซสชัน")
     }
 
     c.suite("Parser · ฟิลด์ null ทั้งหมด")
