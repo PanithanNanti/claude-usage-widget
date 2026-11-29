@@ -79,6 +79,18 @@ cp "$INFO_PLIST_SRC" "$APP_BUNDLE/Contents/Info.plist"
 cp "$CLAUDE_USAGE_SH_SRC" "$APP_BUNDLE/Contents/Resources/claude-usage.sh"
 chmod +x "$APP_BUNDLE/Contents/Resources/claude-usage.sh"
 
+# ไบนารี Rust ที่ทำงานแทน claude-usage.sh (ไม่บังคับ) — มี = แอปใช้ตัวนี้ก่อน, ไม่มี = ใช้สคริปต์ตามเดิม
+# ปิดได้ด้วย CLAUDE_USAGE_BIN="" (ย้อนกลับไปใช้สคริปต์) · build: cargo build --release ใน claude-usage-rs
+CLAUDE_USAGE_BIN_SRC="${CLAUDE_USAGE_BIN-$HOME/dev/rust/claude-usage-rs/target/release/claude-usage}"
+if [ -n "$CLAUDE_USAGE_BIN_SRC" ] && [ -x "$CLAUDE_USAGE_BIN_SRC" ]; then
+  cp "$CLAUDE_USAGE_BIN_SRC" "$APP_BUNDLE/Contents/Resources/claude-usage"
+  chmod 755 "$APP_BUNDLE/Contents/Resources/claude-usage"
+  codesign --force --sign - "$APP_BUNDLE/Contents/Resources/claude-usage" || fail "codesign ไบนารี claude-usage ล้มเหลว"
+  echo "  ✓ copy ไบนารี claude-usage (Rust) เข้า bundle แล้ว — แอปจะใช้ตัวนี้แทนสคริปต์"
+else
+  echo "  • ไม่มีไบนารี claude-usage (Rust) — แอปใช้ claude-usage.sh ตามเดิม"
+fi
+
 cp "$CAPYBEATS_SRC" "$APP_BUNDLE/Contents/Resources/capybeats.png"
 
 echo "  ✓ copy claude-usage.sh, capybeats.png, Info.plist เข้า bundle แล้ว"
