@@ -3,6 +3,7 @@
 //
 //  ทำไมต้องผ่าน shell script: ตัวสคริปต์จัดการ token discovery / auto-refresh /
 //  TTL cache / backoff 429 / log ไว้ครบและผ่านสนามจริงมาแล้ว (ดู CLAUDE.md) — ห้ามเขียนใหม่ใน Swift
+//  `scriptURL` ที่ไม่ได้ลงท้าย `.sh` คือไบนารี Rust `claude-usage` ที่ทำงานขั้นเดียวกัน (ดู ScriptLocator)
 //
 //  ข้อควรระวังที่โค้ดนี้ต้องกัน:
 //   • แอป GUI ได้ env มาน้อยมาก — PATH อาจไม่มี /usr/bin ด้วยซ้ำ ทำให้ python3/curl/security หายหมด
@@ -75,8 +76,10 @@ public final class ScriptUsageFetcher: UsageFetching, Sendable {
         }
 
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/bash")
-        var arguments = [scriptURL.path, "--json"]
+        // `.sh` = สคริปต์ รันผ่าน bash · อย่างอื่น = ไบนารี (ตัว Rust `claude-usage`) รันตรงๆ
+        let isShellScript = scriptURL.pathExtension == "sh"
+        process.executableURL = isShellScript ? URL(fileURLWithPath: "/bin/bash") : scriptURL
+        var arguments = isShellScript ? [scriptURL.path, "--json"] : ["--json"]
         if force { arguments.append("--force") }
         process.arguments = arguments
         process.environment = childEnvironment()

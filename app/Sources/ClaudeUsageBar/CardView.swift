@@ -44,10 +44,21 @@ struct CardRoot: View {
                 ZStack(alignment: .topLeading) {
                     CardView(model: model, actions: actions)
                         .padding(.top, Metrics.capyOverhang)
-                    CapybaraView(animating: !prefs.collapsed && prefs.cardVisible)
-                        .frame(width: Metrics.capyWidth, height: Metrics.capyHeight)
-                        .padding(.leading, Metrics.capyLeft)
-                        .allowsHitTesting(false)
+                    if MascotNative.available {   // แมว 3D: Rust + Metal (แตะเล่นได้)
+                        MascotNativeView(animating: !prefs.collapsed && prefs.cardVisible)
+                            .frame(width: Metrics.capyWidth + Metrics.mascotPad.left + Metrics.mascotPad.right,
+                                   height: Metrics.capyHeight + Metrics.mascotPad.top + Metrics.mascotPad.bottom)
+                            .padding(.leading, Metrics.mascotLeft)
+                    } else if MascotPage.available {   // ทางสำรอง: แมวตัวเดียวกันแบบหน้าเว็บ — ไม่มีอีกค่อยใช้คาปิบาร่าเดิม
+                        MascotView(animating: !prefs.collapsed && prefs.cardVisible)
+                            .frame(width: Metrics.capyWidth, height: Metrics.capyHeight)
+                            .padding(.leading, Metrics.capyLeft)
+                    } else {
+                        CapybaraView(animating: !prefs.collapsed && prefs.cardVisible)
+                            .frame(width: Metrics.capyWidth, height: Metrics.capyHeight)
+                            .padding(.leading, Metrics.capyLeft)
+                            .allowsHitTesting(false)
+                    }
                 }
             }
         }

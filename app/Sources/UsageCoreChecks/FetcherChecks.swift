@@ -49,6 +49,43 @@ func runFetcherChecks(_ c: Checks) async {
         }
     }
 
+    c.suite("ScriptUsageFetcher · ไบนารี (ไม่ลงท้าย .sh) รันตรงๆ ไม่ผ่าน bash")
+    if let script = try? makeScript(#"printf '{"_status":"live","_plan":"%s","limits":[]}\n' "$*""#) {
+        defer { cleanup(script) }
+        let binary = script.deletingLastPathComponent().appendingPathComponent("claude-usage")
+        try? FileManager.default.moveItem(at: script, to: binary)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: binary.path)
+        let fetcher = ScriptUsageFetcher(scriptURL: binary)
+        c.equal(try? await fetcher.fetch(force: false).plan, "--json", "args ของไบนารี = --json อย่างเดียว")
+        c.equal(try? await fetcher.fetch(force: true).plan, "--json --force", "ส่ง --force ต่อท้ายตอน force")
+    }
+
+    c.suite("ScriptLocator · ไบนารีใน bundle มาก่อนสคริปต์")
+    do {
+        let root = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("usagecore-checks-" + UUID().uuidString)
+        let app = root.appendingPathComponent("Fake.app")
+        let res = app.appendingPathComponent("Contents/Resources")
+        defer { try? FileManager.default.removeItem(at: root) }
+        try? FileManager.default.createDirectory(at: res, withIntermediateDirectories: true)
+        try? "#!/bin/bash\n".write(to: res.appendingPathComponent(ScriptLocator.scriptName), atomically: true, encoding: .utf8)
+        if let bundle = Bundle(url: app) {
+            c.expect(ScriptLocator.bundledBinary(bundle: bundle) == nil, "ไม่มีไบนารี = nil")
+            c.equal((try? ScriptLocator.find(bundle: bundle, env: [:]))?.lastPathComponent, ScriptLocator.scriptName,
+                    "ไม่มีไบนารี = ใช้สคริปต์ตามเดิม")
+            let bin = res.appendingPathComponent(ScriptLocator.binaryName)
+            try? "#!/bin/bash\n".write(to: bin, atomically: true, encoding: .utf8)
+            c.expect(ScriptLocator.bundledBinary(bundle: bundle) == nil, "ไฟล์ที่รันไม่ได้ไม่นับเป็นไบนารี")
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path)
+            c.equal((try? ScriptLocator.find(bundle: bundle, env: [:]))?.lastPathComponent, ScriptLocator.binaryName,
+                    "มีไบนารีที่รันได้ = ใช้ไบนารี")
+            c.equal((try? ScriptLocator.find(bundle: bundle, env: ["CLAUDE_USAGE_SCRIPT": res.appendingPathComponent(ScriptLocator.scriptName).path]))?.lastPathComponent,
+                    ScriptLocator.scriptName, "env CLAUDE_USAGE_SCRIPT ยังชนะไบนารี")
+        } else {
+            c.expect(false, "สร้าง bundle ปลอมไม่ได้")
+        }
+    }
+
     c.suite("ScriptUsageFetcher · ผลลัพธ์ไม่ใช่ JSON")
     if let script = try? makeScript("echo 'Just a moment...' ; echo 'boom' >&2") {
         defer { cleanup(script) }
