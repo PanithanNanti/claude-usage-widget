@@ -79,7 +79,11 @@ enum Metrics {
     static let capyWidth: CGFloat = (192 * capyScale).rounded()   // 144
     static let capyHeight: CGFloat = (208 * capyScale).rounded()  // 156
     /// โผล่พ้นหัวการ์ด (จมลงในการ์ด 10pt เหมือนนั่งบนขอบ) = CAPY_OVERHANG ของ jsx
-    static let capyOverhang: CGFloat = capyHeight - 10            // 146
+    static var capyOverhang: CGFloat { capyHeight - 10 + (MascotNative.available ? mascotPad.top : 0) }   // 146 (+24 แมว 3D)
+    /// แมว 3D ใช้กรอบใหญ่กว่ากรอบคาปิบาร่า เผื่อที่ตอนหมุน (หาง/หูไม่โดนตัดขอบ): ระยะเผื่อแต่ละด้าน
+    static let mascotPad = (left: CGFloat(30), right: CGFloat(30), top: CGFloat(24), bottom: CGFloat(20))
+    /// เลื่อนแมว 3D เข้ามาทางขวาเพื่อให้มีที่ด้านซ้ายพอ (กรอบเริ่มที่ขอบซ้ายการ์ดพอดี)
+    static let mascotLeft: CGFloat = 0
     static let capyLeft: CGFloat = 14
     /// 1 แถว = 8 เฟรม ใน 0.8 วิ → 10 fps, ครบลูป 72 เฟรม = 7.2 วิ
     static let capyLoopDuration: Double = 7.2

@@ -92,6 +92,26 @@ else
 fi
 
 cp "$CAPYBEATS_SRC" "$APP_BUNDLE/Contents/Resources/capybeats.png"
+# แมว 3D (mascot/ ที่รากของ repo: mascot.html + three.js ในเครื่อง) — ไม่มีโฟลเดอร์นี้แอปใช้คาปิบาร่าแทน
+MASCOT_SRC="$REPO_DIR/mascot"
+if [ -f "$MASCOT_SRC/mascot.html" ]; then
+  rm -rf "$APP_BUNDLE/Contents/Resources/mascot"
+  mkdir -p "$APP_BUNDLE/Contents/Resources/mascot"
+  cp "$MASCOT_SRC/mascot.html" "$APP_BUNDLE/Contents/Resources/mascot/"
+  cp -R "$MASCOT_SRC/three" "$APP_BUNDLE/Contents/Resources/mascot/"
+  # แบบ native: Rust core (mascot-core, std ล้วน) + ข้อมูลโมเดล mascot.bin — build จากซอร์สถ้ามี cargo
+  # (ไม่มี cargo = ข้าม: แอปใช้แมวแบบหน้าเว็บแทน)
+  RUST_LIB="$REPO_DIR/mascot-core/target/release/libmascot_core.dylib"
+  if command -v cargo >/dev/null 2>&1; then
+    cargo build --release --manifest-path "$REPO_DIR/mascot-core/Cargo.toml" || fail "cargo build mascot-core ล้มเหลว"
+  fi
+  if [ -f "$RUST_LIB" ] && [ -f "$MASCOT_SRC/mascot.bin" ]; then
+    cp "$RUST_LIB" "$MASCOT_SRC/mascot.bin" "$APP_BUNDLE/Contents/Resources/mascot/"
+    codesign --force --sign - "$APP_BUNDLE/Contents/Resources/mascot/libmascot_core.dylib" || fail "codesign libmascot_core.dylib ล้มเหลว"
+    echo "  ✓ copy แมว native (Rust core + mascot.bin) เข้า bundle แล้ว"
+  fi
+  echo "  ✓ copy mascot/ (แมว 3D) เข้า bundle แล้ว"
+fi
 
 echo "  ✓ copy claude-usage.sh, capybeats.png, Info.plist เข้า bundle แล้ว"
 

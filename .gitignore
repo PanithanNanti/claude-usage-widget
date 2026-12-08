@@ -8,3 +8,6 @@
 # cache การใช้งาน (มี timestamp เฉพาะเครื่อง — ไม่ควร commit; ปกติอยู่ที่ ~/.claude/ อยู่แล้ว)
 usage-cache.json
 .credentials.json
+
+# Rust core: built from mascot-core by app/scripts/build-app.sh
+mascot/libmascot_core.dylib

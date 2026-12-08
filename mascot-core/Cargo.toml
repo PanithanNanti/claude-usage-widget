@@ -1,0 +1,14 @@
+[package]
+name = "mascot-core"
+version = "0.1.0"
+edition = "2021"
+description = "The 3D cat on the Claude Usage card: physics, blinking and taps (std only); Swift draws it with Metal"
+license = "MIT"
+
+[lib]
+name = "mascot_core"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+lto = true
+codegen-units = 1

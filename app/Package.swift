@@ -17,7 +17,11 @@ let package = Package(
     targets: [
         // logic ล้วน — ห้าม import AppKit/SwiftUI (ต้องทดสอบได้แบบ headless)
         .target(name: "UsageCore"),
-        .executableTarget(name: "ClaudeUsageBar", dependencies: ["UsageCore"]),
+        // แมว 3D: โหลด Rust core (mascot-core, dlopen) + วาดด้วย Metal — ไม่มี AppKit/SwiftUI
+        .target(name: "MascotRender"),
+        .executableTarget(name: "ClaudeUsageBar", dependencies: ["UsageCore", "MascotRender"]),
+        // วาดแมวลง PNG (เทียบกับหน้าเว็บ, วัดเวลา): `swift run MascotRenderCheck <mascot dir> <out.png>`
+        .executableTarget(name: "MascotRenderCheck", dependencies: ["MascotRender"]),
         // เทสต์: `swift run UsageCoreChecks` (exit ≠ 0 เมื่อพัง)
         // ไม่ใช้ .testTarget เพราะเครื่องนี้มีแค่ Command Line Tools —
         // XCTest ไม่มีเลย ส่วน swift-testing คอมไพล์ผ่านบ้างไม่ผ่านบ้าง
